@@ -3,14 +3,12 @@ use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+mod utils;
+
 static COUNTER: AtomicUsize = AtomicUsize::new(0);
 
 fn binary() -> PathBuf {
-    let mut path = std::env::current_exe().unwrap();
-    path.pop();
-    path.pop();
-    path.push("plutil");
-    path
+    utils::binary_with_name("plutil")
 }
 
 fn temp_plist(content: &str) -> PathBuf {
@@ -920,13 +918,7 @@ fn plutil_reads_plistbuddy_output() {
 </plist>"#,
     );
     // Modify with PlistBuddy
-    let pb = {
-        let mut p = std::env::current_exe().unwrap();
-        p.pop();
-        p.pop();
-        p.push("PlistBuddy");
-        p
-    };
+    let pb = utils::binary_with_name("PlistBuddy");
     Command::new(&pb)
         .args(["-c", "Set :Key modified", f.to_str().unwrap()])
         .output()
@@ -1153,13 +1145,7 @@ fn reads_system_binary_plist() {
 #[test]
 fn cross_tool_plistbuddy_writes_plutil_reads() {
     let f = sample_plist();
-    let pb = {
-        let mut p = std::env::current_exe().unwrap();
-        p.pop();
-        p.pop();
-        p.push("PlistBuddy");
-        p
-    };
+    let pb = utils::binary_with_name("PlistBuddy");
     Command::new(&pb)
         .args(["-c", "Add :New string cross-test", f.to_str().unwrap()])
         .output()
