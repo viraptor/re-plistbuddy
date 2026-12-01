@@ -3,14 +3,12 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+mod utils;
+
 static COUNTER: AtomicUsize = AtomicUsize::new(0);
 
 fn binary() -> PathBuf {
-    let mut path = std::env::current_exe().unwrap();
-    path.pop(); // remove test binary name
-    path.pop(); // remove deps/
-    path.push("PlistBuddy");
-    path
+    utils::binary_with_name("PlistBuddy")
 }
 
 fn temp_plist(content: &str) -> PathBuf {
